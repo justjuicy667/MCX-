@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SitePack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>SitePack</h1><nav id="tabs">
+<button data-t="pdf" aria-pressed="true">PDF markup</button><button data-t="photo" aria-pressed="false">Photo</button><button data-t="survey" aria-pressed="false">Survey and 3D</button><button data-t="convert" aria-pressed="false">Convert</button><button data-t="email" aria-pressed="false">Email <span id="count"></span></button></nav></header>
+<div class="bar"><button class="go" id="bkSave">Save backup file</button><label class="file">Open backup<input type="file" id="bkOpen" accept=".zip"></label><button id="bkNew">Start fresh</button><span class="mute" id="bkState"></span></div>
+<div class="bar" id="bkConfirm" hidden><span>Erase everything in the app, including the automatic save?</span><button id="bkYes">Erase</button><button id="bkNo">Keep</button></div>
+<p id="msg" role="status"></p>
+
+<section id="pdf">
+<div class="bar"><label class="file">Open PDF or photo<input type="file" id="pdfIn" accept=".pdf,image/png,image/jpeg"></label>
+<label class="file">Append pages<input type="file" id="pdfAdd" accept=".pdf,image/png,image/jpeg"></label>
+<button id="prev" aria-label="Previous page">‹</button><span id="pageNo"></span><button id="next" aria-label="Next page">›</button>
+<button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
+<div class="bar" id="tools"></div>
+<div class="bar"><label>Colour <input type="color" id="color" value="#d7261e"></label><label>Width <input type="number" id="width" value="2" min="1" max="20"></label>
+<button id="undoMark">Undo</button><label><input type="checkbox" id="small"> Shrink for email (flattens pages)</label><button class="go" id="savePdf">Add marked-up PDF to email</button></div>
+<div class="bar" id="entry" hidden><label><span id="entryLabel"></span> <input id="entryVal"></label><button class="go" id="entryOk">Place</button><button id="entryNo">Cancel</button></div>
+<div id="pdfWrap"><div id="stage"><canvas id="page"></canvas><canvas id="ink"></canvas></div></div>
+</section>
+
+<section id="photo" hidden>
+<div class="bar"><label class="file">Open photo<input type="file" id="phIn" accept="image/*"></label>
+<button id="phLeft">Rotate left</button><button id="phRight">Rotate right</button><button id="phFlip">Flip</button><button id="phCrop" disabled>Crop to selection</button><button id="phUndo">Undo</button><button id="phReset">Reset</button></div>
+<div class="bar"><label>Brightness <input type="range" id="phB" min="-80" max="80" value="0"></label><label>Contrast <input type="range" id="phC" min="-80" max="80" value="0"></label><label>Saturation <input type="range" id="phS" min="-100" max="100" value="0"></label></div>
+<div class="bar"><label>Longest side <select id="phSize"><option value="1600">1600 px (email)</option><option value="1024">1024 px (small)</option><option value="0">Full size</option></select></label>
+<button class="go" id="phSave">Add photo to email</button><button id="phMark">Mark up photo</button></div>
+<p class="mute" id="phInfo">Open a photo, then drag on it to select a crop. Saved copies drop the photo's location and camera details.</p>
+<canvas id="phView" style="touch-action:none;max-height:70vh;cursor:crosshair"></canvas></section>
+
+<section id="survey" hidden>
+<div class="bar"><label class="file">Import survey or model<input type="file" id="geoIn" multiple></label>
+<label>Text columns <select id="order"><option>PNEZD</option><option>PENZD</option><option>XYZ</option><option>NEZ</option></select></label>
+<label>Coordinates <select id="crs"></select></label><input id="custom" placeholder="+proj=..." hidden>
+<button id="clear">Clear all</button><button id="undoGeo">Undo</button></div>
+<div class="bar" id="modes"><button data-m="pan" aria-pressed="true">Pan / select</button><button data-m="move" aria-pressed="false">Move point</button><button data-m="add" aria-pressed="false">Add point</button><button data-m="line" aria-pressed="false">Draw line</button><button id="endLine">Finish line</button><button data-m="3d" aria-pressed="false">3D orbit</button><button id="fit">Fit</button>
+<label>Contour (m) <input type="number" id="interval" value="0.5" step="0.1" min="0"></label><label>Max edge (m) <input type="number" id="maxEdge" value="0" min="0"></label><label>3D height × <input type="number" id="exag" value="3" min="1"></label></div>
+<div class="split"><div style="min-width:0"><canvas id="view"></canvas><p class="mute" id="stats"></p>
+<div class="bar"><label>Volume to elevation <input type="number" id="ref" step="0.1"></label><span id="vol"></span></div></div>
+<div class="panel"><h2>Points</h2><div class="bar"><label>ΔE <input type="number" id="dx" value="0"></label><label>ΔN <input type="number" id="dy" value="0"></label><label>ΔZ <input type="number" id="dz" value="0"></label><button id="shift">Shift everything</button><button id="del">Delete selected</button></div>
+<div class="tbl"><table><thead><tr><th>Pt</th><th>Easting</th><th>Northing</th><th>Elev</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table></div><p class="mute" id="more"></p></div></div>
+</section>
+
+<section id="convert" hidden><div class="panel"><h2>Export the survey model</h2><p class="mute" id="what"></p>
+<div class="formats" id="formats"></div>
+<div class="bar"><label>Output coordinates <select id="outCrs"></select></label><label>File name <input id="base" value="survey"></label><button class="go" id="doConvert">Convert and add to email</button></div>
+<p class="mute">KML, KMZ and GPX are always written in WGS 84. OBJ, STL and PLY use a local origin so large grid values keep their precision. Elevations are passed through unchanged: no vertical datum conversion. NAD83 to WGS 84 is treated as identical (about 1 to 2 m), so don't use converted lat/long for layout.</p>
+<p class="mute"><b>Reads:</b> CSV, TXT, XYZ, PTS, DXF, LandXML, GeoJSON, KML, KMZ, GPX, zipped Shapefile, LAS, ASCII grid, GeoTIFF elevation, OBJ, STL, ASCII PLY. <b>Does not read:</b> DWG, LAZ, E57, RCP, IFC, RVT, File Geodatabase, GeoPackage.</p></div></section>
+
+<section id="email" hidden><div class="split"><div class="panel"><h2>Attachments</h2><div id="basket"></div>
+<div class="bar"><button class="go" id="saveZip">Save one ZIP</button><label class="file">Add any file<input type="file" id="anyIn" multiple></label></div><p class="mute" id="size"></p></div>
+<div class="panel"><h2>Message</h2><div class="bar"><input id="subject" aria-label="Subject" value="Site files" style="flex:1"><button id="copySub">Copy subject</button></div>
+<textarea id="body" aria-label="Message body"></textarea><div class="bar"><button id="write">List attachments in message</button><button id="copyBody">Copy message</button></div>
+<p class="mute">Save the ZIP, then attach it in your mail app. On iPhone, the save sheet can send it straight to Mail. The app can't send email itself.</p></div></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script src="geo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
